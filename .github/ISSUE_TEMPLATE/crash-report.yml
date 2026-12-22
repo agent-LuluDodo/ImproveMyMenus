@@ -14,12 +14,11 @@ body:
       placeholder: e.g. Windows 11
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: minecraft-version
     attributes:
       label: Minecraft Version
-      options:
-        - '26.1.2'
+      placeholder: 26.4.1
     validations:
       required: true
   - type: checkboxes
