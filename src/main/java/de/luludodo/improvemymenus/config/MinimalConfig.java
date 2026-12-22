@@ -5,6 +5,7 @@ import com.google.gson.*;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -35,7 +36,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.text.spi.NumberFormatProvider;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -136,7 +136,7 @@ public class MinimalConfig {
         protected void addOptions() {
             assert this.list != null;
             for (Category category : categories) {
-                this.list.addHeader(category.header());
+                this.list.addHeader(category.header().copy().withStyle(ChatFormatting.BOLD, ChatFormatting.UNDERLINE));
 
                 AbstractWidget[] widgets = new AbstractWidget[category.actions.length + category.options.length];
 

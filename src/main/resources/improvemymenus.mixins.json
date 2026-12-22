@@ -8,6 +8,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractButtonMixin",
+    "AbstractCycleButtonMixin",
     "AbstractScrollAreaMixin",
     "AbstractSliderButtonMixin",
     "AbstractWidgetMixin",
@@ -19,6 +20,7 @@
     "DebugOptionsScreenOptionListMixin",
     "EditBoxMixin",
     "FramerateLimitTrackerMixin",
+    "FriendsOverlayTabButtonMixin",
     "GuiGraphicsExtractorMixin",
     "KeyboardHandlerMixin",
     "OptionInstanceIntRangeBaseMixin",
@@ -28,7 +30,6 @@
     "OptionsMixin",
     "PreparedTextBuilderMixin",
     "ScreenMixin",
-    "SocialInteractionsScreenMixin",
     "TextColorMixin",
     "VideoSettingsScreenMixin"
   ],

@@ -1,19 +1,21 @@
 package de.luludodo.improvemymenus.util;
 
 import de.luludodo.improvemymenus.config.Config;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 
 public class DebugOptionsScreenUtil {
 
-    public static String getTranslationKey(Identifier identifier) {
+    public static String getTranslationKey(ResourceKey<DebugScreenEntry> identifier) {
         StringBuilder builder = new StringBuilder("improvemymenus.");
 
-        String namespace = identifier.getNamespace();
+        String namespace = identifier.identifier().getNamespace();
         if (!Identifier.DEFAULT_NAMESPACE.equals(namespace)) {
             builder.append(namespace).append(".");
         }
 
-        builder.append("debug.options.").append(identifier.getPath());
+        builder.append("debug.options.").append(identifier.identifier().getPath());
 
         return builder.toString();
     }

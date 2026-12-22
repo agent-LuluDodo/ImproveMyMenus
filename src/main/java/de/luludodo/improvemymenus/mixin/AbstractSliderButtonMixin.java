@@ -10,9 +10,9 @@ import de.luludodo.improvemymenus.util.IdentifierUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -62,13 +62,13 @@ public abstract class AbstractSliderButtonMixin<T> extends AbstractWidget implem
             method = "extractWidgetRenderState",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
                     ordinal = 1
             )
     )
-    private void improvemymenus$separators(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+    private void improvemymenus$separators(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (Config.Other.UNBLUR_VIDEO_SETTINGS && improvemymenus$identifier == Globals.MENU_BACKGROUND_BLUR_SLIDER_IDENTIFIER)
-            Globals.MENU_BACKGROUND_BLUR_SLIDER_HOVERED_OR_FOCUSED = isHoveredOrFocused();
+            Globals.MENU_BACKGROUND_BLUR_SLIDER_HIGHLIGHTED = isHighlighted();
 
         if (!improvemymenus$showIndicators || Config.Slider.MAX_INDICATORS == 0 || improvemymenus$indicators == 0 ||
                 improvemymenus$indicators > Config.Slider.MAX_INDICATORS) return;
@@ -78,7 +78,7 @@ public abstract class AbstractSliderButtonMixin<T> extends AbstractWidget implem
         int width = getWidth() - 8;
         int height = getHeight();
 
-        boolean focused = isHoveredOrFocused();
+        boolean highlighted = isHighlighted();
 
         float preview = -1;
         if (Config.Slider.HIGHLIGHT && isHovered && this.active) {
@@ -94,8 +94,8 @@ public abstract class AbstractSliderButtonMixin<T> extends AbstractWidget implem
             if (location < 0.001f || location > 0.999f) continue;
             int curX = x + Math.round(width * location - 1.5f);
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
-                    focused ? Math.abs(location - preview) < 0.001f ? IMPROVEMYMENUS$INDICATOR_HIGHLIGHTED : IMPROVEMYMENUS$INDICATOR : IMPROVEMYMENUS$INDICATOR_UNFOCUSED,
+                    GuiPipeline.TEXTURED,
+                    highlighted ? Math.abs(location - preview) < 0.001f ? IMPROVEMYMENUS$INDICATOR_HIGHLIGHTED : IMPROVEMYMENUS$INDICATOR : IMPROVEMYMENUS$INDICATOR_UNFOCUSED,
                     curX,
                     y,
                     3,

@@ -3,12 +3,12 @@ package de.luludodo.improvemymenus.util;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -46,20 +46,22 @@ public class DropdownOverlayScreen<T> extends Screen {
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        parent.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
+        parent.extractBackground(graphics);
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
         this.button.setFocused(false);
-        parent.extractRenderState(graphics, -1, -1, a);
+        //graphics.extractWithoutMouse(() -> {
+        //    parent.extractRenderState(graphics);
+        //});
         extractTransparentBackground(graphics);
         graphics.nextStratum();
-        extractDropdown(graphics, mouseX, mouseY, a);
+        extractDropdown(graphics);
     }
 
-    public void extractDropdown(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractDropdown(GuiGraphicsExtractor graphics) {
         T selectedValue = this.button.getValue();
         List<T> values = this.values.getSelectedList();
         int x = this.button.getX();
@@ -74,7 +76,7 @@ public class DropdownOverlayScreen<T> extends Screen {
             } else {
                 label = this.labelCache.computeIfAbsent(value, this.valueStringifier);
             }
-            boolean highlighted = mouseX >= x && mouseX < (x + width) && mouseY >= curY && mouseY < (curY + height);
+            boolean highlighted = graphics.mouseX() >= x && graphics.mouseX() < (x + width) && graphics.mouseY() >= curY && graphics.mouseY() < (curY + height);
             this.button.setFocused(highlighted);
             Identifier sprite = this.spriteSupplier.apply(this.button, value);
             if (sprite == null) {
@@ -82,7 +84,7 @@ public class DropdownOverlayScreen<T> extends Screen {
             }
 
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     sprite,
                     x,
                     curY,

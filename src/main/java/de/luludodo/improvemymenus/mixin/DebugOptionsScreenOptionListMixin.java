@@ -7,13 +7,13 @@ import de.luludodo.improvemymenus.util.DebugOptionsScreenUtil;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.resources.Identifier;
+import net.minecraft.core.Holder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Map;
+import java.util.Locale;
 
 @Mixin(DebugOptionsScreen.OptionList.class)
 public abstract class DebugOptionsScreenOptionListMixin {
@@ -25,10 +25,10 @@ public abstract class DebugOptionsScreenOptionListMixin {
             ),
             cancellable = true
     )
-    private static void improvemymenus$sort(Map.Entry<Identifier, DebugScreenEntry> o1, Map.Entry<Identifier, DebugScreenEntry> o2, CallbackInfoReturnable<Integer> cir) {
+    private static void improvemymenus$sort(Holder.Reference<DebugScreenEntry> o1, Holder.Reference<DebugScreenEntry> o2, CallbackInfoReturnable<Integer> cir) {
         if (Config.Other.IMPROVE_DEBUG_OPTIONS) {
-            String o1Text = I18n.get(DebugOptionsScreenUtil.getTranslationKey(o1.getKey()));
-            String o2Text = I18n.get(DebugOptionsScreenUtil.getTranslationKey(o2.getKey()));
+            String o1Text = I18n.get(DebugOptionsScreenUtil.getTranslationKey(o1.key()));
+            String o2Text = I18n.get(DebugOptionsScreenUtil.getTranslationKey(o2.key()));
             cir.setReturnValue(o1Text.compareToIgnoreCase(o2Text));
         }
     }
@@ -40,10 +40,10 @@ public abstract class DebugOptionsScreenOptionListMixin {
                     target = "Ljava/lang/String;contains(Ljava/lang/CharSequence;)Z"
             )
     )
-    private static boolean improvemymenus$contains(boolean original, String value, @Local(name = "entry") Map.Entry<Identifier, DebugScreenEntry> entry) {
+    private static boolean improvemymenus$contains(boolean original, String value, @Local(name = "holder") Holder.Reference<DebugScreenEntry> holder) {
         if (Config.Other.IMPROVE_DEBUG_OPTIONS && !original) {
-            String text = I18n.get(DebugOptionsScreenUtil.getTranslationKey(entry.getKey()));
-            return text.contains(value);
+            String text = I18n.get(DebugOptionsScreenUtil.getTranslationKey(holder.key()));
+            return text.toLowerCase(Locale.ROOT).contains(value.toLowerCase(Locale.ROOT));
         }
         return original;
     }

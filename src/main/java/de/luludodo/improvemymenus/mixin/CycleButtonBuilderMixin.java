@@ -1,7 +1,7 @@
 package de.luludodo.improvemymenus.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import de.luludodo.improvemymenus.mixinInterface.AbstractButtonWithType;
+import de.luludodo.improvemymenus.mixinInterface.AbstractWidgetWithType;
 import de.luludodo.improvemymenus.mixinInterface.CycleButtonBuilderWithType;
 import net.minecraft.client.gui.components.CycleButton;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,7 +31,7 @@ public abstract class CycleButtonBuilderMixin<T> implements CycleButtonBuilderWi
     }
 
     @ModifyReturnValue(
-            method = "create(IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/CycleButton$OnValueChange;)Lnet/minecraft/client/gui/components/CycleButton;",
+            method = "create(IIIILnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/AbstractCycleButton$OnValueChange;)Lnet/minecraft/client/gui/components/CycleButton;",
             at = @At(
                     value = "RETURN"
             )
@@ -40,7 +40,7 @@ public abstract class CycleButtonBuilderMixin<T> implements CycleButtonBuilderWi
         if (improvemymenus$type == Type.ON_OFF_BUILDER &&
                 displayState == CycleButton.DisplayState.VALUE &&
                 improvemymenus$defaultSpriteSupplier) {
-            ((AbstractButtonWithType) self).improvemymenus$setType(AbstractButtonWithType.Type.ON_OFF);
+            ((AbstractWidgetWithType) self).improvemymenus$setType(AbstractWidgetWithType.Type.ON_OFF);
         }
         return self;
     }

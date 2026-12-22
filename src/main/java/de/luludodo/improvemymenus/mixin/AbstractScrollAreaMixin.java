@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import de.luludodo.improvemymenus.config.Config;
 import de.luludodo.improvemymenus.mixinInterface.AbstractScrollAreaWithPageScrolling;
+import de.luludodo.improvemymenus.mixinInterface.AbstractScrollAreaWithSmoothScrolling;
 import de.luludodo.improvemymenus.mixinInterface.GuiGraphicsExtractorWithLockableCursor;
 import de.luludodo.improvemymenus.util.ScheduleUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractScrollArea.class)
-public abstract class AbstractScrollAreaMixin extends AbstractWidget implements AbstractScrollAreaWithPageScrolling {
+public abstract class AbstractScrollAreaMixin extends AbstractWidget implements AbstractScrollAreaWithPageScrolling, AbstractScrollAreaWithSmoothScrolling {
     private AbstractScrollAreaMixin(int x, int y, int width, int height, Component message) {
         super(x, y, width, height, message);
     }
@@ -51,6 +53,41 @@ public abstract class AbstractScrollAreaMixin extends AbstractWidget implements 
     @Shadow
     public abstract int scrollBarY();
 
+    @Shadow
+    private double scrollAmount;
+
+    @Shadow
+    protected abstract double scrollRate();
+
+    @Unique
+    private double improvemymenus$smoothScrollAmountStart = 0.0d;
+    @Unique
+    private double improvemymenus$smoothScrollAmountEnd = 0.0d;
+    @Unique
+    private float improvemymenus$smoothScrollTime = -1;
+    @Unique
+    private boolean improvemymenus$internalSetScroll = false;
+
+    @Override
+    public void improvemymenus$setSmoothScrollAmount(double smoothScrollAmount) {
+        improvemymenus$smoothScrollAmountStart = Math.clamp(scrollAmount, 0, maxScrollAmount());
+        improvemymenus$smoothScrollAmountEnd = Math.clamp(smoothScrollAmount, 0, maxScrollAmount());
+        improvemymenus$smoothScrollTime = 0.0f;
+    }
+
+    @Inject(
+            method = "setScrollAmount",
+            at = @At(
+                    value = "HEAD"
+            )
+    )
+    public void improvemymenus$setScrollAmount(double scrollAmount, CallbackInfo ci) {
+        if (!improvemymenus$internalSetScroll) {
+            improvemymenus$smoothScrollAmountEnd = Math.clamp(scrollAmount, 0, maxScrollAmount());
+            improvemymenus$smoothScrollTime = -1;
+        }
+    }
+
     @Inject(
             method = "mouseScrolled",
             at = @At(
@@ -68,7 +105,15 @@ public abstract class AbstractScrollAreaMixin extends AbstractWidget implements 
                     .filter(child -> child.mouseScrolled(mx, my, scrollX, scrollY)).isPresent();
             case PREFER_CHILDREN -> self.getChildAt(mx, my)
                     .filter(child -> child.mouseScrolled(mx, my, scrollX, scrollY)).isPresent();
-        }) cir.setReturnValue(true);
+        }) {
+            cir.setReturnValue(true);
+            return;
+        }
+
+        if (Config.List.SMOOTH_SCROLL_TIME != 0) {
+            improvemymenus$setSmoothScrollAmount(improvemymenus$smoothScrollAmountEnd - scrollY * scrollRate());
+            cir.setReturnValue(true);
+        }
     }
 
     @Unique
@@ -99,10 +144,37 @@ public abstract class AbstractScrollAreaMixin extends AbstractWidget implements 
                     shift = At.Shift.AFTER
             )
     )
-    private void improvemymenus$lockCursor(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void improvemymenus$lockCursor(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (improvemymenus$lockCursor) {
             improvemymenus$lockCursor = false;
             GuiGraphicsExtractorWithLockableCursor.lockCursor(graphics);
+        }
+    }
+
+    @Inject(
+            method = "extractScrollbar",
+            at = @At(
+                    value = "RETURN"
+            )
+    )
+    private void improvemymenus$updateSmoothScroll(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (Config.List.SMOOTH_SCROLL_TIME != 0 && improvemymenus$smoothScrollTime != -1) {
+            improvemymenus$smoothScrollTime += graphics.partialTicks() * 50f;
+            double progress = improvemymenus$smoothScrollTime / Config.List.SMOOTH_SCROLL_TIME;
+            if (progress >= 1) {
+                progress = 1;
+                improvemymenus$smoothScrollTime = -1;
+            }
+            try {
+                improvemymenus$internalSetScroll = true;
+                setScrollAmount(Mth.lerp(
+                        progress,
+                        improvemymenus$smoothScrollAmountStart,
+                        improvemymenus$smoothScrollAmountEnd
+                ));
+            } finally {
+                improvemymenus$internalSetScroll = false;
+            }
         }
     }
 
@@ -116,7 +188,12 @@ public abstract class AbstractScrollAreaMixin extends AbstractWidget implements 
 
     @Override
     public void improvemymenus$scrollPage(int down) {
-        setScrollAmount(scrollAmount() + Math.max(0, getHeight() - Config.List.PAGE_OVERLAP) * down);
+        double page = Math.max(0, getHeight() - Config.List.PAGE_OVERLAP) * down;
+        if (Config.List.SMOOTH_SCROLL_TIME != 0) {
+            improvemymenus$setSmoothScrollAmount(improvemymenus$smoothScrollAmountEnd + page);
+        } else {
+            setScrollAmount(scrollAmount() + page);
+        }
     }
 
     @Unique
@@ -137,7 +214,12 @@ public abstract class AbstractScrollAreaMixin extends AbstractWidget implements 
                 double startY = getY() + scrollerHeight / 2d;
                 double height = getHeight() - scrollerHeight;
 
-                setScrollAmount(maxScrollAmount() * (event.y() - startY) / height);
+                double amount = maxScrollAmount() * (event.y() - startY) / height;
+                if (Config.List.SMOOTH_SCROLL_TIME != 0) {
+                    improvemymenus$setSmoothScrollAmount(amount);
+                } else {
+                    setScrollAmount(amount);
+                }
             }
             case PAGE -> {
                 this.improvemymenus$pageScrollY = event.y();

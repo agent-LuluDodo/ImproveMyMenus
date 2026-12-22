@@ -3,27 +3,51 @@ package de.luludodo.improvemymenus.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import de.luludodo.improvemymenus.config.Config;
-import de.luludodo.improvemymenus.mixinInterface.AbstractButtonWithType;
+import de.luludodo.improvemymenus.mixinInterface.AbstractWidgetWithType;
 import de.luludodo.improvemymenus.mixinInterface.AbstractWidgetWithTooltipGetter;
 import de.luludodo.improvemymenus.mixinInterface.CycleButtonWithIndicators;
 import de.luludodo.improvemymenus.util.DebugOptionsScreenUtil;
-import de.luludodo.improvemymenus.util.SocialInteractionScreenUtil;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetTooltipHolder;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractWidget.class)
-public abstract class AbstractWidgetMixin implements AbstractWidgetWithTooltipGetter {
+public abstract class AbstractWidgetMixin implements AbstractWidgetWithType, AbstractWidgetWithTooltipGetter {
     @Shadow
     @Final
     private WidgetTooltipHolder tooltip;
+
+    @Unique
+    private Type improvemymenus$type;
+
+    @Inject(
+            method = "<init>",
+            at = @At("CTOR_HEAD")
+    )
+    private void improvemymenus$init(int x, int y, int width, int height, Component message, CallbackInfo ci) {
+        improvemymenus$type = Type.NORMAL;
+    }
+
+    @Override
+    public Type improvemymenus$getType() {
+        return this.improvemymenus$type;
+    }
+
+    @Override
+    public void improvemymenus$setType(Type type) {
+        this.improvemymenus$type = type;
+    }
 
     @Override
     public Tooltip improvemymenus$getTooltip() {
@@ -74,38 +98,16 @@ public abstract class AbstractWidgetMixin implements AbstractWidgetWithTooltipGe
             )
     )
     private int improvemymenus$adjustTextX(int original) {
-        if (this instanceof AbstractButtonWithType buttonWithType) {
-            if (Config.Other.IMPROVE_DEBUG_OPTIONS) {
-                switch (buttonWithType.improvemymenus$getType()) {
-                    case DEBUG_OPTION_LEFT -> {
-                        return original + DebugOptionsScreenUtil.leftAdjustment();
-                    }
-                    case DEBUG_OPTION_CENTER -> {
-                        return original + DebugOptionsScreenUtil.centerAdjustment();
-                    }
-                    case DEBUG_OPTION_RIGHT -> {
-                        return original + DebugOptionsScreenUtil.rightAdjustment();
-                    }
+        if (Config.Other.IMPROVE_DEBUG_OPTIONS) {
+            switch (improvemymenus$getType()) {
+                case DEBUG_OPTION_LEFT -> {
+                    return original + DebugOptionsScreenUtil.leftAdjustment();
                 }
-            }
-        }
-        return original;
-    }
-
-    @ModifyExpressionValue(
-            method = "extractScrollingStringOverContents",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/AbstractWidget;getY()I"
-            )
-    )
-    private int improvemymenus$adjustTextY(int original) {
-        if (this instanceof AbstractButtonWithType buttonWithType) {
-            if (Config.Other.IMPROVE_SOCIAL_INTERACTIONS) {
-                switch (buttonWithType.improvemymenus$getType()) {
-                    case SOCIAL_INTERACTIONS_TAB, SOCIAL_INTERACTIONS_TAB_SELECTED -> {
-                        return original + SocialInteractionScreenUtil.downAdjustment();
-                    }
+                case DEBUG_OPTION_CENTER -> {
+                    return original + DebugOptionsScreenUtil.centerAdjustment();
+                }
+                case DEBUG_OPTION_RIGHT -> {
+                    return original + DebugOptionsScreenUtil.rightAdjustment();
                 }
             }
         }

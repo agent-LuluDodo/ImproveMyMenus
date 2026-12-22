@@ -2,7 +2,7 @@ package de.luludodo.improvemymenus.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import de.luludodo.improvemymenus.config.Config;
-import de.luludodo.improvemymenus.mixinInterface.AbstractButtonWithType;
+import de.luludodo.improvemymenus.mixinInterface.AbstractWidgetWithType;
 import de.luludodo.improvemymenus.mixinInterface.CycleButtonWithIndicators;
 import de.luludodo.improvemymenus.util.IdentifierUtil;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -12,25 +12,13 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractButton.class)
-public abstract class AbstractButtonMixin implements AbstractButtonWithType {
-    @Unique
-    private Type improvemymenus$type;
+public abstract class AbstractButtonMixin implements AbstractWidgetWithType {
 
     @Unique
     private static final Component EMPTY = Component.empty();
-
-    @Inject(
-            method = "<init>",
-            at = @At("CTOR_HEAD")
-    )
-    private void improvemymenus$init(int x, int y, int width, int height, Component message, CallbackInfo ci) {
-        improvemymenus$type = Type.NORMAL;
-    }
 
     @ModifyArg(
             method = "extractDefaultLabel",
@@ -40,7 +28,7 @@ public abstract class AbstractButtonMixin implements AbstractButtonWithType {
             )
     )
     private Component improvemymenus$indicatorMessage(Component original) {
-        if (Config.CycleButton.SWITCHES && improvemymenus$type == Type.ON_OFF) {
+        if (Config.CycleButton.SWITCHES && improvemymenus$getType() == Type.ON_OFF) {
             return EMPTY;
         } else {
             return (this instanceof CycleButtonWithIndicators self && self.improvemymenus$isIndicatorHovered())
@@ -99,16 +87,6 @@ public abstract class AbstractButtonMixin implements AbstractButtonWithType {
             IdentifierUtil.id("debug_option/right_pressed_highlighted")
     );
 
-    @Unique
-    private static final WidgetSprites IMPROVEMYMENUS$SOCIAL_INTERACTIONS_TAB = new WidgetSprites(
-            IdentifierUtil.id("social_interactions/tab")
-    );
-
-    @Unique
-    private static final WidgetSprites IMPROVEMYMENUS$SOCIAL_INTERACTIONS_TAB_SELECTED = new WidgetSprites(
-            IdentifierUtil.id("social_interactions/tab_selected")
-    );
-
     @SuppressWarnings("ConstantValue")
     @ModifyReceiver(
             method = "extractDefaultSprite",
@@ -120,23 +98,12 @@ public abstract class AbstractButtonMixin implements AbstractButtonWithType {
     private WidgetSprites improvemymenus$modifySprite(WidgetSprites original, boolean enabled, boolean focused) {
         boolean boolValue = ((Object) this instanceof CycleButton<?> cb) && cb.getValue() instanceof Boolean bool && bool;
 
-        if (Config.CycleButton.SWITCHES && improvemymenus$type == Type.ON_OFF) {
+        if (Config.CycleButton.SWITCHES && improvemymenus$getType() == Type.ON_OFF) {
             return boolValue ? IMPROVEMYMENUS$ON_BUTTON : IMPROVEMYMENUS$OFF_BUTTON;
         }
 
-        if (Config.Other.IMPROVE_SOCIAL_INTERACTIONS) {
-            switch (improvemymenus$type) {
-                case SOCIAL_INTERACTIONS_TAB -> {
-                    return IMPROVEMYMENUS$SOCIAL_INTERACTIONS_TAB;
-                }
-                case SOCIAL_INTERACTIONS_TAB_SELECTED -> {
-                    return IMPROVEMYMENUS$SOCIAL_INTERACTIONS_TAB_SELECTED;
-                }
-            }
-        }
-
         if (Config.Other.IMPROVE_DEBUG_OPTIONS) {
-            switch (improvemymenus$type) {
+            switch (improvemymenus$getType()) {
                 case DEBUG_OPTION_LEFT -> {
                     return boolValue ?
                             IMPROVEMYMENUS$DEBUG_OPTION_LEFT_PRESSED :
@@ -156,34 +123,5 @@ public abstract class AbstractButtonMixin implements AbstractButtonWithType {
         }
 
         return original;
-    }
-
-    @ModifyArg(
-            method = "extractDefaultSprite",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V"
-            ),
-            index = 5
-    )
-    private int improvemymenus$modifyHeight(int original) {
-        if (Config.Other.IMPROVE_SOCIAL_INTERACTIONS) {
-            switch (improvemymenus$type) {
-                case SOCIAL_INTERACTIONS_TAB, SOCIAL_INTERACTIONS_TAB_SELECTED -> {
-                    return original + 2;
-                }
-            }
-        }
-        return original;
-    }
-
-    @Override
-    public Type improvemymenus$getType() {
-        return this.improvemymenus$type;
-    }
-
-    @Override
-    public void improvemymenus$setType(Type type) {
-        this.improvemymenus$type = type;
     }
 }

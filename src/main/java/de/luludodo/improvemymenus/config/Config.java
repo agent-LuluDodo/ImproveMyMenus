@@ -3,6 +3,7 @@ package de.luludodo.improvemymenus.config;
 import de.luludodo.improvemymenus.util.CommonComponentsUtil;
 import de.luludodo.improvemymenus.util.Globals;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 
 import static de.luludodo.improvemymenus.config.MinimalConfig.Mod;
@@ -179,6 +180,9 @@ public class Config extends MinimalConfig {
 
         @IntSlider(min = 0, max = 25)
         public static int PAGE_OVERLAP = 10;
+
+        @IntSlider(min = 0, max = 500)
+        public static int SMOOTH_SCROLL_TIME = 150;
     }
 
     public static class Other {
@@ -189,7 +193,7 @@ public class Config extends MinimalConfig {
             EVERYWHERE
         }
 
-        public static boolean UNBLUR_VIDEO_SETTINGS = true;
+        public static boolean UNBLUR_VIDEO_SETTINGS = false;
 
         public static boolean IMPROVE_DEBUG_OPTIONS = true;
 
@@ -248,7 +252,10 @@ public class Config extends MinimalConfig {
         }
 
         public boolean matches(InputWithModifiers event) {
-            return (isLeft() ? event.input() == 0 : event.input() == 1) && getModifier().matches(event);
+            if (event instanceof MouseButtonEvent mouse) {
+                return (isLeft() ? mouse.isLeftMouse() : mouse.isRightMouse()) && getModifier().matches(event);
+            }
+            return false;
         }
     }
 

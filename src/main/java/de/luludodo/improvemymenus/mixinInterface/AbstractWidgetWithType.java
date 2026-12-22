@@ -2,13 +2,13 @@ package de.luludodo.improvemymenus.mixinInterface;
 
 import net.minecraft.client.gui.components.AbstractButton;
 
-public interface AbstractButtonWithType {
+public interface AbstractWidgetWithType {
     static void setType(AbstractButton button, Type type) {
-        ((AbstractButtonWithType) button).improvemymenus$setType(type);
+        ((AbstractWidgetWithType) button).improvemymenus$setType(type);
     }
 
     static Type getType(AbstractButton button) {
-        return ((AbstractButtonWithType) button).improvemymenus$getType();
+        return ((AbstractWidgetWithType) button).improvemymenus$getType();
     }
 
     enum Type {
@@ -16,9 +16,7 @@ public interface AbstractButtonWithType {
         NORMAL,
         DEBUG_OPTION_LEFT,
         DEBUG_OPTION_CENTER,
-        DEBUG_OPTION_RIGHT,
-        SOCIAL_INTERACTIONS_TAB,
-        SOCIAL_INTERACTIONS_TAB_SELECTED,
+        DEBUG_OPTION_RIGHT
     }
 
     void improvemymenus$setType(Type type);

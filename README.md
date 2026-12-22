@@ -90,6 +90,11 @@ Replaced buttons emulating tabs with proper tabs.
 
 ![A screenshot of the improved "Social Interactions" screen.](README-images/Improved%20Social%20Interactions.png)
 
+## Smooth Scrolling
+
+Scroll smoothly using your mouse or page up/down. 
+You can even click on the scrollbar to smoothly scroll to the correct position.
+
 ## High Contrast Support
 
 Built-in support for the "High Contrast" Vanilla resource pack.

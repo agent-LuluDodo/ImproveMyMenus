@@ -1,6 +1,7 @@
 package de.luludodo.improvemymenus.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.blaze3d.platform.InputConstants;
 import de.luludodo.improvemymenus.config.Config;
 import de.luludodo.improvemymenus.mixinInterface.AbstractScrollAreaWithPageScrolling;
 import de.luludodo.improvemymenus.mixinInterface.ScreenWithParent;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,8 +43,8 @@ public abstract class ScreenMixin implements ScreenWithParent {
     )
     private void improvemymenus$unblur(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (Config.Other.UNBLUR_VIDEO_SETTINGS && minecraft.level != null && (Object) this instanceof VideoSettingsScreen) {
-            if (Globals.MENU_BACKGROUND_BLUR_SLIDER_HOVERED_OR_FOCUSED) {
-                Globals.MENU_BACKGROUND_BLUR_SLIDER_HOVERED_OR_FOCUSED = false;
+            if (Globals.MENU_BACKGROUND_BLUR_SLIDER_HIGHLIGHTED) {
+                Globals.MENU_BACKGROUND_BLUR_SLIDER_HIGHLIGHTED = false;
             } else {
                 ci.cancel();
             }
@@ -85,8 +85,8 @@ public abstract class ScreenMixin implements ScreenWithParent {
         if (!Config.List.SUPPORT_PAGE_KEYS || original) return original;
 
         return switch (event.key()) {
-            case GLFW.GLFW_KEY_PAGE_UP -> improvemymenus$scrollPage(-1);
-            case GLFW.GLFW_KEY_PAGE_DOWN -> improvemymenus$scrollPage(1);
+            case InputConstants.KEY_PAGEUP -> improvemymenus$scrollPage(-1);
+            case InputConstants.KEY_PAGEDOWN -> improvemymenus$scrollPage(1);
             default -> false;
         };
     }
